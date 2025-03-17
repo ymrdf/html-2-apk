@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقياس بك للاكتئاب</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            direction: rtl;
+            text-align: center;
+            background-color: #f0f8ff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 80%;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .question, .result, .start-page, .end-page {
+            display: none;
+        }
+        .active {
+            display: block;
+        }
+        button {
+            display: block;
+            width: 80%;
+            margin: 10px auto;
+            padding: 10px;
+            font-size: 26px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .question p {
+            font-size: 29px;
+            font-weight: bold;
+            color: #333;
+        }
+        .result {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #d9534f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="start-page" class="start-page active">
+            <h1>مقياس بك للإكتئاب</h1>
+            <h2>هدف هذا الإختبار مساعدتك في تقييم العلامات والأعراض الحالية التي قد تدل على إصابتك بالإكتئاب</h2>
+            <h3>المقياس إعداد آرون بك و تعريب الدكتور عبد الستار إبراهيم  أستاذ علم النفس بجامعة عين شمس </h3>
+            <h1>برمجة الكترونية محمد الشاذلي</h1>
+            <h3>أخصائي نفسي بمديرية الشئون الصحية بالمنيا</h3>
+            <button onclick="startQuiz()">ابدأ الاختبار</button>
+        </div>
+        
+        <div id="quiz-container"></div>
+        
+        <div id="result" class="result"></div>
+        
+        <div id="end-page" class="end-page">
+            <h2>شكراً لك على إكمال الاختبار</h2>
+            <h2>من صفر إلى 9: لا يوجد اكتئاب</h2>
+            <h2>من 10 إلى 15: اكتئاب بسيط</h2>
+            <h2>من 16 إلى 23: اكتئاب متوسط</h2>
+            <h2>من 24 إلى 36: اكتئاب شديد</h2>
+            <h2>37 فما فوق: اكتئاب شديد جدًا</h2>
+            <button onclick="restartQuiz()">إعادة الاختبار</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+             { text: "هل تشعر بالحزن؟", options: [
+                { text: "لا أشعر بالحزن", score: 0 },
+                { text: "أشعر بالحزن أحيانًا", score: 1 },
+                { text: "أشعر بالحزن غالبًا", score: 2 },
+                { text: "أنا حزين طوال الوقت بدرجة لا أستطيع تحملها", score: 3 }
+             ]},
+
+
+
+
+ { text: "كيف تنظر للمستقبل؟", options: [
+                { text: "لست متشائمًا بالنسبة للمستقبل", score: 0 },
+                { text: "أشعر بالقليل من التشاؤم بالنسبة للمستقبل", score: 1 },
+                { text: "أشعر بأن ليس لدي ما أتطلع إليه أو أخطط له", score: 2 },
+                { text: "أشعر بأن المستقبل لا أمل فيه وأن الأمور لن تتحسن", score: 3 }
+            ]},
+
+
+
+
+{ text: "هل تشعر بالفشل؟", options: [
+                { text: "لا أشعر بأني فاشل", score: 0 },
+                { text: "أشعر أنني أفشل بشكل أكبر", score: 1 },
+                { text: "أشعر بالفشل معظم الأوقات", score: 2 },
+                { text: "أشعر بأنني شخص فاشل تمامًا", score: 3 }
+            ]},
+
+
+
+{ text: "هل تستمتع بحياتك؟", options: [
+                { text: "أستمتع كما اعتدت طوال حياتي", score: 0 },
+                { text: "لا أستمتع بجوانب حياتي على النحو الذي اعتدت عليه", score: 1 },
+                { text: "لم أعد أشعر باستمتاع حقيقي في حياتي", score: 2 },
+                { text: "لا أستمتع على الإطلاق بأي شيء في الحياة", score: 3 }
+            ]},
+{ text: "هل تشعر بالذنب؟", options: [
+                { text: "لا أشعر بالذنب", score: 0 },
+                { text: "أشعر بأني قد أكون مذنبًا", score: 1 },
+                { text: "أشعر بالذنب في أغلب الأوقات", score: 2 },
+                { text: "أشعر بالذنب طوال الوقت", score: 3 }
+            ]},
+
+{ text: "هل تشعر بأن الحياة تعاقبك على أفعالك؟", options: [
+                { text: "لا أشعر بذلك", score: 0 },
+                { text: "أشعر بذلك أحيانًا", score: 1 },
+                { text: "أتوقع أنني أُعاقب", score: 2 },
+                { text: "أشعر بأني أتلقى العقاب باستمرار", score: 3 }
+            ]},
+{ text: "هل أنت راضٍ عن نفسك؟", options: [
+                { text: "نعم، أنا راضٍ نفسي", score: 0 },
+                { text: "ليس في جميع الأوقات", score: 1 },
+                { text: "لا أشعر بالرضا عن نفسي كثيرًا", score: 2 },
+                { text: "أنا أكره نفسي", score: 3 }
+            ]},
+{ text: "هل تنتقد نفسك بشدة؟", options: [
+                { text: "لا أنتقد نفسي أبدًا", score: 0 },
+                { text: "أنتقد نفسي على ضعفي وأخطائي فقط", score: 1 },
+                { text: "أنتقد نفسي على شتى الأمور التي تحدث", score: 2 },
+                { text: "أنتقد وألوم نفسي على كل شيء سيء يحدث", score: 3 }
+            ]},
+{ text: "كيف تشعر تجاه الحياة؟", options: [
+                { text: "أشعر بتفاؤل ورضا", score: 0 },
+                { text: "أحيانًا أكره الحياة", score: 1 },
+                { text: "أكره الحياة غالبًا", score: 2 },
+                { text: "أتمنى الموت إذا وجدت فرصة لذلك", score: 3 }
+            ]},
+{ text: "هل تبكي كثيرًا؟", options: [
+                { text: "لا أبكي كثيرًا", score: 0 },
+                { text: "أبكي أكثر من قبل", score: 1 },
+                { text: "أبكي طوال الوقت", score: 2 },
+                { text: "لا أستطيع البكاء حتى لو كانت لي رغبة في ذلك", score: 3 }
+            ]},
+{ text: "هل تشعر بالغضب أو سرعة الانفعال؟", options: [
+                { text: "لا، ليس كثيرًا", score: 0 },
+                { text: "أشعر بالغضب أو سرعة الانفعال بسرعة أكثر من ذي قبل", score: 1 },
+                { text: "أشعر بالغضب أو سرعة الانفعال أحيانًا", score: 2 },
+                { text: "أشعر بالغضب الشديد أو سرعة الانفعال طوال الوقت", score: 3 }
+            ]},
+{ text: "كيف تبدو علاقاتك الاجتماعية؟", options: [
+                { text: "لم أفقد علاقاتي الاجتماعية", score: 0 },
+                { text: "لم أعد أهتم بها كما السابق", score: 1 },
+                { text: "فقدت معظم اهتمامي بالآخرين", score: 2 },
+                { text: "فقدت كل اهتمامي بالآخرين", score: 3 }
+            ]},
+{ text: "هل تواجه صعوبة باتخاذ القرارات؟", options: [
+                { text: "لا، بل أتخذ قراراتي بنفس المستوى الذي اعتدت عليه", score: 0 },
+                { text: "أواجه صعوبات صغيرة في اتخاذ القارات", score: 1 },
+                { text: "أواجه صعوبات كبيرة في اتخاذ القرارات", score: 2 },
+                { text: "لم أعد أستطيع اتخاذ القرارات على الإطلاق", score: 3 }
+            ]},
+{ text: "ما هي نظرتك لنفسك؟", options: [
+                { text: "أنظر لنفسي بشكل جيد", score: 0 },
+                { text: "يقلقني أني أبدو أقل حيوية وأكبر سنًا", score: 1 },
+                { text: "أشعر بأن هناك الكثير من التغييرات تجعلني أبدو أقل حيوية", score: 2 },
+                { text: "أنظر لنفسي بشفقة", score: 3 }
+            ]},
+{ text: "هل تواجه صعوبة في الواجبات اليومية كالعمل أو الدراسة؟", options: [
+                { text: "لا، بل أقوم بواجباتي كما يجب", score: 0 },
+                { text: "أحتاج لبذل جهد لأقوم بواجباتي كما يجب", score: 1 },
+                { text: "أضغط على نفسي بشدة لأقوم بواجباتي كما يجب", score: 2 },
+                { text: "لا أستطيع أن أقوم بواجباتي على الإطلاق", score: 3 }
+            ]},
+
+{ text: "هل تنام جيدًا؟", options: [
+                { text: "أنام كالمعتاد", score: 0 },
+                { text: "لا أنام جيدًا كالمعتاد (أنام أكثر أو أقل من المعتاد)", score: 1 },
+                { text: "أستيقظ قبل موعدي المعتاد بساعة أو ساعتين، وأجد صعوبة في العودة إلى النوم", score: 2 },
+                { text: "أستيقظ قبل بضع ساعات من موعدي المعتاد، ولا أستطيع النوم مجددًا", score: 3 }
+            ]},
+{ text: "هل تشعر بالتعب الجسدي؟", options: [
+                { text: "ليس كثيرًا", score: 0 },
+                { text: "نعم عندما أقوم بمجهود جسدي كبير", score: 1 },
+                { text: "أتعب من القيام بأي جهد بسيط", score: 2 },
+                { text: "أتعب لدرجة أنني لا أستطيع بذل أي جهد", score: 3 }
+            ]},
+{ text: "هل قلّت شهيتك للطعام؟", options: [
+                { text: "شهيتي للطعام جيدة", score: 0 },
+                { text: "شهيتي للطعام ليست جيدة (أكثر أو أقل من المعتاد)", score: 1 },
+                { text: "شهيتي للطعام أسوأ بكثير", score: 2 },
+                { text: "ليس لدي شهية على الإطلاق", score: 3 }
+            ]},
+{ text: "هل تغير وزنك في الآونة الأخيرة؟", options: [
+                { text: "لم يتغير وزني في الآونة الأخيرة", score: 0 },
+                { text: "نقص أو زاد وزني أكثر من 2 كيلوغرامات", score: 1 },
+                { text: "نقص أو زاد وزني أكثر من 4 كيلوغرامات", score: 2 },
+                { text: "نقص أو زاد وزني أكثر من 6 كيلوغرامات", score: 3 }
+            ]},
+{ text: "هل تواجه مشاكل صحية غير مبررة؟", options: [
+                { text: "لا، ليس بشكل مبالغ به", score: 0 },
+                { text: "بعض الأوجاع واضطرابات المعدة والإمساك", score: 1 },
+                { text: "أواجه الوجع الجسدي والمشاكل الصحية يوميًا", score: 2 },
+                { text: "لا أستطيع التفكير بشيء غير مشاكلي الصحية", score: 3 }
+            ]},
+
+           
+
+
+            
+            { text: "هل تواجه تغيرات في اهتماماتك الجنسية؟", options: [
+                { text: "لم ألاحظ أي تغيرات حديثة في اهتماماتي الجنسية", score: 0 },
+                { text: "أنا أقل اهتمامًا بالجنس من الوضع الطبيعي", score: 1 },
+                { text: "قل اهتمامي بالجنس كثيرًا", score: 2 },
+                { text: "فقدت اهتمامي بالجنس تمامًا", score: 3 }
+            ]}
+        ];
+        
+        let totalScore = 0;
+        let currentQuestionIndex = 0;
+        const quizContainer = document.getElementById("quiz-container");
+        const resultDiv = document.getElementById("result");
+
+        function startQuiz() {
+            document.getElementById("start-page").classList.remove("active");
+            quizContainer.classList.add("active");
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex < questions.length) {
+                const questionData = questions[currentQuestionIndex];
+                quizContainer.innerHTML = `
+                    <div class="question active">
+                        <p>${questionData.text}</p>
+                        ${questionData.options.map(option => 
+                            `<button onclick="checkAnswer(${option.score})">${option.text}</button>`
+                        ).join('')}
+                    </div>
+                `;
+            } else {
+                showResult();
+            }
+        }
+
+        function checkAnswer(score) {
+            totalScore += score;
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function showResult() {
+            resultDiv.innerHTML = `<h2>إجمالي الدرجة: <span style="font-size: 32px; color: #d9534f;">${totalScore}</span></h2>`;
+            resultDiv.style.display = "block";
+            quizContainer.innerHTML = "";
+            document.getElementById("end-page").classList.add("active");
+        }
+
+        function restartQuiz() {
+            totalScore = 0;
+            currentQuestionIndex = 0;
+            resultDiv.style.display = "none";
+            document.getElementById("end-page").classList.remove("active");
+            document.getElementById("start-page").classList.add("active");
+        }
+    </script>
+</body>
+</html>
